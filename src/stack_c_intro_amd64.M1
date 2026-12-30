@@ -47,6 +47,7 @@ DEFINE add_rdi,rax 4801C7
 DEFINE sub_rbx,rax 4829C3
 DEFINE shl_rax,cl 48D3E0
 DEFINE shr_rax,cl 48D3E8
+DEFINE sar_rax,cl 48D3F8
 DEFINE cqo 4899
 DEFINE mul_rbx 48F7E3
 DEFINE div_rbx 48F7F3

@@ -125,8 +125,9 @@ Mapping keywords[NR_KEYWORDS] = {
 #define SYM_ARROW 'w'
 #define SYM_SWAP 'x'
 #define SYM_SUB_PTRS 'y'
+#define SYM_SHR_SIGNED 'z'
 
-#define NR_SYMBOLS 25
+#define NR_SYMBOLS 26
 Mapping symbols[NR_SYMBOLS];
 
 int error = 0;
@@ -524,6 +525,7 @@ int main(int argc, char *argv[])
 	symbols[22].name = "->"; symbols[22].sym = 'w';
 	symbols[23].name = "><"; symbols[23].sym = 'x';
 	symbols[24].name = "-p"; symbols[24].sym = 'y';
+	symbols[25].name = ">>s"; symbols[25].sym = 'z';
 
 	ferr = stderr;
 	fout = stdout;
@@ -1065,6 +1067,10 @@ int main(int argc, char *argv[])
 		else if (sym == SYM_SHR)
 		{
 			fprintf(fout, "\tmov_rcx,rax           # >>\n\tpop_rax\n\tshr_rax,cl\n");
+		}
+		else if (sym == SYM_SHR_SIGNED)
+		{
+			fprintf(fout, "\tmov_rcx,rax           # >>s\n\tpop_rax\n\tsar_rax,cl\n");
 		}
 		else if (sym == SYM_LOG_AND)
 		{

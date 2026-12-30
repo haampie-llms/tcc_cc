@@ -83,7 +83,7 @@ values represent unsigned integers.
 The following operator are similar to the above, except from
 that they presume that the value represent signed integers.
 
-`/s <s <=s >s >=s`
+`/s %s <s <=s >s >=s >>s`
 
 The following operator are similar to the C operator but operate
 on the top value (replacing it).

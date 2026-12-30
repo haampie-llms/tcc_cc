@@ -4527,7 +4527,12 @@ void gen_expr(expr_p expr, bool as_value)
 						fprintf(fcode, "- ");
 					break;
 				case TK_SHL: fprintf(fcode, "<< "); break;
-				case TK_SHR: fprintf(fcode, ">> "); break;
+				case TK_SHR:
+					fprintf(fcode, ">>");
+					if (type_is_signed_integer(expr->children[0]->type))
+						fprintf(fcode, "s");
+					fprintf(fcode, " ");
+					break;
 				case TK_EQ: fprintf(fcode, "== "); break;
 				case TK_NE: fprintf(fcode, "!= "); break;
 				default: fprintf(fcode, "%c ", expr->kind); break;
@@ -4595,7 +4600,11 @@ void gen_expr(expr_p expr, bool as_value)
 			switch (expr->kind)
 			{
 				case TK_SHL_ASS: fprintf(fcode, "<<"); break;
-				case TK_SHR_ASS: fprintf(fcode, ">>"); break;
+				case TK_SHR_ASS:
+					fprintf(fcode, ">>");
+					if (type_is_signed_integer(expr->children[0]->type))
+						fprintf(fcode, "s");
+					break;
 				default: fprintf(fcode, "%c", expr->kind - TK_ASS); break;
 			}
 			if (   (expr->kind == TK_DIV_ASS || expr->kind == TK_MOD_ASS)
