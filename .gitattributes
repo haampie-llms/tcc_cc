@@ -1,0 +1,5 @@
+# Not in release tarballs
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/ci export-ignore
