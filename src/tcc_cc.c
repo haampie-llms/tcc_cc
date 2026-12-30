@@ -547,30 +547,18 @@ char tokenizer_parse_char_literal(tokenizer_p tokenizer)
 	}
 	ch = it->ch;
 	it_next(it);
-	if (ch == '0' || ch == '1')
+	if ('0' <= ch && ch <= '7')
 	{
 		int val = ch - '0';
-		ch = it->ch;
-		if ('0' <= ch && ch <= '7')
+		for (int i = 0; i < 2; i++)
 		{
+			ch = it->ch;
+			if (ch < '0' || ch > '7')
+				break;
 			val = 8 * val + ch - '0';
 			it_next(it);
-			ch = it->ch;
-			if ('0' <= ch && ch <= '7')
-			{
-				val = 8 * val + ch - '0';
-				it_next(it);
-			}
-			return val;
 		}
-		else if (val == 0)
-		{
-			return 0;
-		}
-		else
-		{
-			return '1';
-		}
+		return val;
 	}
 	if (ch == 'a')
 	{
