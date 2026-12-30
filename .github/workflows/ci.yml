@@ -25,6 +25,17 @@ jobs:
         run: ci/stage0.sh stage0
       - name: Build tcc_cc and stack_c
         run: ./build.sh stage0/stage0-posix-1.9.1 out
+      - name: Build again from a release tarball, unpacked with stage0-posix
+        run: |
+          ci/dist.sh 0
+          bin=$(echo "$PWD"/stage0/stage0-posix-1.9.1/A*64/bin)
+          mkdir dist
+          cd dist
+          "$bin/ungz" --file ../mes-replacement-0.tar.gz --output dist.tar
+          "$bin/untar" --file dist.tar
+          sh mes-replacement-0/build.sh ../stage0/stage0-posix-1.9.1 out
+          cmp out/bin/tcc_cc ../out/bin/tcc_cc
+          cmp out/bin/stack_c ../out/bin/stack_c
       - name: Compare with tcc_cc built by GCC and Clang
         run: tests/compilers.sh gcc clang
       - name: Compare compiled programs with GCC

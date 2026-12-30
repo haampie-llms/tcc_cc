@@ -34,6 +34,11 @@ described in that file.
 
 To compile a program, see `tests/run.sh`.
 
+## Releases
+
+Releases have a tarball that is created by `ci/dist.sh`. The `ungz` and `untar` of stage0-posix can
+unpack it, and `build.kaem` is all it takes to build it.
+
 ## How it is checked
 
 `tcc_cc` is first compiled by M2-Planet, and then by itself. Both have to translate `tcc_cc.c` to
