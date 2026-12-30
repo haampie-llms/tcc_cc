@@ -40,17 +40,5 @@ jobs:
         run: tests/compilers.sh gcc clang
       - name: Compare compiled programs with GCC
         run: tests/run.sh stage0/stage0-posix-1.9.1 out
-
-  tcc:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Build tcc 0.9.26, musl and tcc 0.9.27
-        run: ci/tcc.sh work
+        run: ci/tcc.sh stage0/stage0-posix-1.9.1 out work
