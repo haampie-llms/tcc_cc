@@ -28,7 +28,7 @@ jobs:
       - name: Build again from a release tarball, unpacked with stage0-posix
         run: |
           ci/dist.sh 0
-          bin=$(echo "$PWD"/stage0/stage0-posix-1.9.1/A*64/bin)
+          bin=$(dirname "$PWD"/stage0/stage0-posix-1.9.1/*/bin/ungz)
           mkdir dist
           cd dist
           "$bin/ungz" --file ../mes-replacement-0.tar.gz --output dist.tar
