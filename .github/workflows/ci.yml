@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build stage0-posix from its release tarball
+        run: ci/stage0.sh stage0
+      - name: Build tcc_cc and stack_c
+        run: ./build.sh stage0/stage0-posix-1.9.1 out
+      - name: Compare with tcc_cc built by GCC and Clang
+        run: tests/compilers.sh gcc clang
+      - name: Compare compiled programs with GCC
+        run: tests/run.sh stage0/stage0-posix-1.9.1 out
+
+  tcc:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build tcc 0.9.26, musl and tcc 0.9.27
+        run: ci/tcc.sh work

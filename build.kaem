@@ -1,0 +1,44 @@
+#!/kaem --verbose --strict
+# SPDX-License-Identifier: MIT
+#
+# Build tcc_cc and stack_c with the tools of stage0-posix. Needs no shell: this
+# is run by the kaem of stage0-posix. All paths have to be absolute.
+#
+#   ARCH    amd64 or aarch64
+#   TOOLS   directory with M2-Planet, blood-elf, M1, hex2, ...
+#   M2LIBC  the M2libc that belongs to M2-Planet
+#   SRC     the src directory next to this file
+#   OUT     output directory; must not exist
+
+${TOOLS}/mkdir -p ${OUT}/stage1
+${TOOLS}/mkdir -p ${OUT}/stage2
+${TOOLS}/mkdir -p ${OUT}/stage3
+${TOOLS}/mkdir -p ${OUT}/bin
+
+# stack_c: translates the output of tcc_cc to assembly.
+${TOOLS}/M2-Planet --architecture ${ARCH} -f ${M2LIBC}/sys/types.h -f ${M2LIBC}/stddef.h -f ${M2LIBC}/${ARCH}/linux/fcntl.c -f ${M2LIBC}/fcntl.c -f ${M2LIBC}/${ARCH}/linux/unistd.c -f ${M2LIBC}/${ARCH}/linux/sys/stat.c -f ${M2LIBC}/ctype.c -f ${M2LIBC}/stdlib.c -f ${M2LIBC}/stdarg.h -f ${M2LIBC}/stdio.h -f ${M2LIBC}/stdio.c -f ${M2LIBC}/string.c -f ${M2LIBC}/bootstrappable.c -f ${SRC}/stack_c_${ARCH}.c --debug -o ${OUT}/stage1/stack_c.M1
+${TOOLS}/blood-elf --64 --little-endian -f ${OUT}/stage1/stack_c.M1 -o ${OUT}/stage1/stack_c-footer.M1
+${TOOLS}/M1 --architecture ${ARCH} --little-endian -f ${M2LIBC}/${ARCH}/${ARCH}_defs.M1 -f ${M2LIBC}/${ARCH}/libc-full.M1 -f ${OUT}/stage1/stack_c.M1 -f ${OUT}/stage1/stack_c-footer.M1 -o ${OUT}/stage1/stack_c.hex2
+${TOOLS}/hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f ${M2LIBC}/${ARCH}/ELF-${ARCH}-debug.hex2 -f ${OUT}/stage1/stack_c.hex2 -o ${OUT}/bin/stack_c
+
+# Stage 1: tcc_cc compiled by M2-Planet.
+${TOOLS}/M2-Planet --architecture ${ARCH} -f ${M2LIBC}/sys/types.h -f ${M2LIBC}/stddef.h -f ${M2LIBC}/${ARCH}/linux/fcntl.c -f ${M2LIBC}/fcntl.c -f ${M2LIBC}/${ARCH}/linux/unistd.c -f ${M2LIBC}/${ARCH}/linux/sys/stat.c -f ${M2LIBC}/ctype.c -f ${M2LIBC}/stdlib.c -f ${M2LIBC}/stdarg.h -f ${M2LIBC}/stdio.h -f ${M2LIBC}/stdio.c -f ${M2LIBC}/string.c -f ${M2LIBC}/bootstrappable.c -f ${SRC}/tcc_cc.c --debug -o ${OUT}/stage1/tcc_cc.M1
+${TOOLS}/blood-elf --64 --little-endian -f ${OUT}/stage1/tcc_cc.M1 -o ${OUT}/stage1/tcc_cc-footer.M1
+${TOOLS}/M1 --architecture ${ARCH} --little-endian -f ${M2LIBC}/${ARCH}/${ARCH}_defs.M1 -f ${M2LIBC}/${ARCH}/libc-full.M1 -f ${OUT}/stage1/tcc_cc.M1 -f ${OUT}/stage1/tcc_cc-footer.M1 -o ${OUT}/stage1/tcc_cc.hex2
+${TOOLS}/hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f ${M2LIBC}/${ARCH}/ELF-${ARCH}-debug.hex2 -f ${OUT}/stage1/tcc_cc.hex2 -o ${OUT}/stage1/tcc_cc
+
+# Stage 2: tcc_cc compiled by stage 1. File names end up in the output, so use
+# bare ones.
+cd ${SRC}
+${OUT}/stage1/tcc_cc -a ${ARCH} -o ${OUT}/stage2/tcc_cc.sl64 stdlib.c tcc_cc.c
+${OUT}/bin/stack_c -i ${SRC}/stack_c_intro_${ARCH}.M1 ${OUT}/stage2/tcc_cc.sl64 -o ${OUT}/stage2/tcc_cc.M1
+${TOOLS}/blood-elf --64 --little-endian -f ${OUT}/stage2/tcc_cc.M1 -o ${OUT}/stage2/tcc_cc-footer.M1
+${TOOLS}/M1 --architecture ${ARCH} --little-endian -f ${OUT}/stage2/tcc_cc.M1 -f ${OUT}/stage2/tcc_cc-footer.M1 -o ${OUT}/stage2/tcc_cc.hex2
+${TOOLS}/hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f ${M2LIBC}/${ARCH}/ELF-${ARCH}-debug.hex2 -f ${OUT}/stage2/tcc_cc.hex2 -o ${OUT}/bin/tcc_cc
+
+# Stage 3: tcc_cc compiled by stage 2 has to be the same.
+${OUT}/bin/tcc_cc -a ${ARCH} -o ${OUT}/stage3/tcc_cc.sl64 stdlib.c tcc_cc.c
+cd ${OUT}/stage2
+${TOOLS}/sha256sum -c ${SRC}/tcc_cc.${ARCH}.sl64.sha256
+cd ${OUT}/stage3
+${TOOLS}/sha256sum -c ${SRC}/tcc_cc.${ARCH}.sl64.sha256
