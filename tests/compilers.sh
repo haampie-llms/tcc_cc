@@ -10,7 +10,8 @@ cd "$(dirname "$0")/../src"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for cc in "$@"; do
-    "$cc" -w -o "$tmp/tcc_cc" tcc_cc.c
+    # In C23, bool is a keyword
+    "$cc" -std=gnu99 -w -o "$tmp/tcc_cc" tcc_cc.c
     for arch in amd64 aarch64; do
         "$tmp/tcc_cc" -a $arch -o "$tmp/tcc_cc.sl64" stdlib.c tcc_cc.c > /dev/null
         echo "$cc, $arch:"
