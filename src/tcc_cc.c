@@ -310,28 +310,32 @@ void comment_strip_iterator_next(char_iterator_p char_it)
         it->base.ch = it->_a;
         it->base.line = it->_source_it->line;
         it->base.column = it->_source_it->column;
-        if (it->base.ch == '\\')
+
+        while (it->base.ch != '\0' && it->base.ch != '\n' && it->base.ch != '\'')
         {
-            it->_state = 7; return; s7:
+            if (it->base.ch == '\\')
+            {
+                it->_state = 7; return; s7:
+                _source_it_next(it->_source_it);
+                it->base.ch = it->_source_it->ch;
+                it->base.line = it->_source_it->line;
+                it->base.column = it->_source_it->column;
+            }
+
+            it->_state = 8; return; s8:
             _source_it_next(it->_source_it);
             it->base.ch = it->_source_it->ch;
             it->base.line = it->_source_it->line;
             it->base.column = it->_source_it->column;
         }
-        it->_state = 8; return; s8:
-        _source_it_next(it->_source_it);
-        it->base.ch = it->_source_it->ch;
-        it->base.line = it->_source_it->line;
-        it->base.column = it->_source_it->column;
-        it->_state = 0;
         if (it->base.ch == '\'')
         {
             it->_state = 9; return; s9:
             _source_it_next(it->_source_it);
-            it->_a = it->_source_it->ch;
             it->base.line = it->_source_it->line;
             it->base.column = it->_source_it->column;
         }
+        it->_a = it->_source_it->ch;
         it->_state = 0;
         goto s0;
     }
