@@ -5,8 +5,8 @@ A small C compiler that can compile the
 Linux. It is meant for bootstrapping: it is built from source with
 [stage0-posix](https://github.com/oriansj/stage0-posix), without an existing C compiler or shell.
 
-This is a reduced fork of [MES-replacement](https://github.com/FransFaase/MES-replacement) by Frans
-Faase, which has the background and replaces more of
+It started as a part of [MES-replacement](https://github.com/FransFaase/MES-replacement) by Frans
+Faase, and is developed separately. That repository has the background, and replaces more of
 [live-bootstrap](https://github.com/fosslinux/live-bootstrap).
 
 There are two programs:
